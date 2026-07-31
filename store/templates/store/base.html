@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shop{% endblock %}</title>
+  <style>
+    body { font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+           max-width: 640px; margin: 40px auto; padding: 0 16px;
+           background: #fff; color: #1a1a1a; }
+    .card { border: 1px solid #e5e5e5; border-radius: 8px; padding: 24px; }
+    .price { font-size: 22px; font-weight: 600; }
+    .muted { color: #666; }
+    button { background: #635bff; color: #fff; border: 0; border-radius: 6px;
+             padding: 12px 20px; font-size: 15px; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    td { padding: 6px 0; }
+    td.r { text-align: right; }
+    .total td { border-top: 1px solid #e5e5e5; font-weight: 600; padding-top: 12px; }
+    #error { color: #c0392b; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  {% block content %}{% endblock %}
+</body>
+</html>

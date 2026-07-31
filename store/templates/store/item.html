@@ -1,0 +1,32 @@
+{% extends "store/base.html" %}
+{% block title %}Buy {{ item.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>{{ item.name }}</h1>
+  {% if item.description %}<p class="muted">{{ item.description }}</p>{% endif %}
+  <p class="price">{{ item.price }} {{ item.currency|upper }}</p>
+  <button id="buy-button">Buy</button>
+  <div id="error"></div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  const stripe = Stripe('{{ publishable_key }}');
+  const button = document.getElementById('buy-button');
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      const res = await fetch('{% url "buy_item" item.pk %}');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not start checkout');
+      const { error } = await stripe.redirectToCheckout({ sessionId: data.id });
+      if (error) throw error;
+    } catch (e) {
+      document.getElementById('error').textContent = e.message;
+      button.disabled = false;
+    }
+  });
+</script>
+{% endblock %}

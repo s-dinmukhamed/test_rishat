@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop"]
+      interval: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: sh -c "python manage.py migrate && gunicorn shop.wsgi --bind 0.0.0.0:8000"
+    environment:
+      DATABASE_URL: postgres://shop:shop@db:5432/shop
+      DB_SSL_REQUIRE: "False"
+      DB_DISABLE_SERVER_SIDE_CURSORS: "False"
+      SECRET_KEY: ${SECRET_KEY:-docker-dev-secret}
+      DEBUG: ${DEBUG:-True}
+      STRIPE_SECRET_KEY_USD: ${STRIPE_SECRET_KEY_USD:-}
+      STRIPE_PUBLISHABLE_KEY_USD: ${STRIPE_PUBLISHABLE_KEY_USD:-}
+      STRIPE_SECRET_KEY_EUR: ${STRIPE_SECRET_KEY_EUR:-}
+      STRIPE_PUBLISHABLE_KEY_EUR: ${STRIPE_PUBLISHABLE_KEY_EUR:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

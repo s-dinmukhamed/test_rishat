@@ -1,0 +1,58 @@
+{% extends "store/base.html" %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Order #{{ order.pk }}</h1>
+  <table>
+    {% for line in order.lines.all %}
+    <tr>
+      <td>{{ line.item.name }} &times; {{ line.quantity }}</td>
+      <td class="r">{{ line.item.price }} {{ line.item.currency|upper }}</td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <td class="muted">Subtotal</td>
+      <td class="r muted">{{ order.subtotal }} {{ order.currency|upper }}</td>
+    </tr>
+    {% if order.discount %}
+    <tr>
+      <td class="muted">Discount ({{ order.discount.name }})</td>
+      <td class="r muted">-{{ order.discount.percent_off }}%</td>
+    </tr>
+    {% endif %}
+    {% if order.tax %}
+    <tr>
+      <td class="muted">{{ order.tax.name }}</td>
+      <td class="r muted">{{ order.tax.percentage }}%</td>
+    </tr>
+    {% endif %}
+    <tr class="total">
+      <td>Total</td>
+      <td class="r">{{ order.total }} {{ order.currency|upper }}</td>
+    </tr>
+  </table>
+  <button id="buy-button">Buy</button>
+  <div id="error"></div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  const stripe = Stripe('{{ publishable_key }}');
+  const button = document.getElementById('buy-button');
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      const res = await fetch('{% url "buy_order" order.pk %}');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not start checkout');
+      const { error } = await stripe.redirectToCheckout({ sessionId: data.id });
+      if (error) throw error;
+    } catch (e) {
+      document.getElementById('error').textContent = e.message;
+      button.disabled = false;
+    }
+  });
+</script>
+{% endblock %}

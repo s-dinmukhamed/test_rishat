@@ -1,0 +1,14 @@
+{% extends "store/base.html" %}
+{% block title %}{% if ok %}Payment received{% else %}Payment cancelled{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  {% if ok %}
+    <h1>Thanks, payment received</h1>
+    <p class="muted">This is a Stripe test checkout, no real charge was made.</p>
+  {% else %}
+    <h1>Payment cancelled</h1>
+    <p class="muted">You can go back and try again.</p>
+  {% endif %}
+</div>
+{% endblock %}
